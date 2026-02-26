@@ -21,6 +21,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLogger.initialize();
   await ScreenUtil.ensureScreenSize();
+  try {
+    await GoogleFonts.pendingFonts([GoogleFonts.permanentMarker()]);
+  } catch (_) {}
   final connectivityService = ConnectivityService();
   await connectivityService.initialize();
   bool isDarkMode = false;

@@ -272,7 +272,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                         loadingProgress
                                                             .expectedTotalBytes!
                                                   : null,
-                                              strokeWidth: 2,
+                                              strokeWidth: 2.spMin,
                                               valueColor:
                                                   AlwaysStoppedAnimation<Color>(
                                                     primary200,
@@ -328,7 +328,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                   width: 20.spMin,
                                                   height: 20.spMin,
                                                   child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
+                                                    strokeWidth: 2.spMin,
                                                     valueColor:
                                                         AlwaysStoppedAnimation<
                                                           Color
@@ -449,8 +449,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, -2),
+                                  blurRadius: 10.spMin,
+                                  offset: Offset(0, -2.spMin),
                                 ),
                               ],
                             ),
@@ -485,7 +485,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                             width: 20.spMin,
                                             height: 20.spMin,
                                             child: CircularProgressIndicator(
-                                              strokeWidth: 2,
+                                              strokeWidth: 2.spMin,
                                               valueColor:
                                                   AlwaysStoppedAnimation<Color>(
                                                     themeColors.backgroundColor,
@@ -566,7 +566,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: themeColors.secondaryTextColor,
-                      width: 1,
+                      width: 1.spMin,
                     ),
                   ),
                   child: Icon(

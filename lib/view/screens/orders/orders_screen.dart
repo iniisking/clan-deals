@@ -161,8 +161,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, -2),
+                blurRadius: 10.spMin,
+                offset: Offset(0, -2.spMin),
               ),
             ],
           ),
@@ -186,7 +186,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 themeColors,
               ),
               SizedBox(height: 16.spMin),
-              Divider(color: themeColors.cardColor, thickness: 1),
+              Divider(color: themeColors.cardColor, thickness: 1.spMin),
               SizedBox(height: 16.spMin),
               _buildOrderSummaryRow(
                 'Total',

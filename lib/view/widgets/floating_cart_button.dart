@@ -30,8 +30,8 @@ class FloatingCartButton extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  blurRadius: 8.spMin,
+                  offset: Offset(0, 2.spMin),
                 ),
               ],
             ),

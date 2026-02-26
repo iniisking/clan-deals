@@ -197,7 +197,7 @@ Widget buildProductGridShimmerEffect({AppThemeColors? themeColors}) {
       crossAxisCount: 2,
       crossAxisSpacing: 8.spMin,
       mainAxisSpacing: 16.spMin,
-      childAspectRatio: 0.85,
+      childAspectRatio: 0.79.spMin,
     ),
     padding: EdgeInsets.symmetric(horizontal: 19.spMin, vertical: 16.spMin),
     itemCount: 6, // Show 6 shimmer placeholders

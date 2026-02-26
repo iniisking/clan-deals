@@ -1,5 +1,6 @@
 import 'package:clan_test/view/constants/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 toastInfo({
@@ -15,7 +16,7 @@ toastInfo({
     timeInSecForIosWeb: 5,
     backgroundColor: backgroundColor,
     textColor: textColor,
-    fontSize: 14,
+    fontSize: 14.spMin,
   );
 }
 
@@ -32,6 +33,6 @@ toastError({
     timeInSecForIosWeb: 5,
     backgroundColor: backgroundColor,
     textColor: textColor,
-    fontSize: 14,
+    fontSize: 14.spMin,
   );
 }

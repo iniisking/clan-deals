@@ -244,7 +244,10 @@ class _HomePageState extends State<HomePage> {
                 title: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Assets.images.profilePic.image(height: 42, width: 42),
+                    Assets.images.profilePic.image(
+                      height: 42.spMin,
+                      width: 42.spMin,
+                    ),
                     GestureDetector(
                       onTap: () {
                         if (widget.onNavigateToCart != null) {
@@ -378,16 +381,15 @@ class _HomePageState extends State<HomePage> {
     required CartController cartController,
     required FavoritesController favoritesController,
   }) {
-    final minBodyHeight = MediaQuery.of(context).size.height -
+    final minBodyHeight =
+        MediaQuery.of(context).size.height -
         AppBar().preferredSize.height -
         MediaQuery.of(context).padding.top -
         220.0;
     if (homeController.hasError && homeController.isNetworkError) {
       return SizedBox(
         height: minBodyHeight.clamp(300.0, double.infinity),
-        child: NoNetworkWidget(
-          onRetry: () => homeController.retry(),
-        ),
+        child: NoNetworkWidget(onRetry: () => homeController.retry()),
       );
     }
     if (homeController.hasError) {
@@ -420,353 +422,235 @@ class _HomePageState extends State<HomePage> {
       mainAxisSize: MainAxisSize.min,
       children: [
         GridView.builder(
-                                      shrinkWrap: true,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: 2,
-                                            crossAxisSpacing: 8.spMin,
-                                            mainAxisSpacing: 16.spMin,
-                                            childAspectRatio: 0.74.spMin,
-                                          ),
-                                      padding: EdgeInsets.only(
-                                        left: 20.spMin,
-                                        right: 20.spMin,
-                                        bottom: 24.spMin,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 8.spMin,
+            mainAxisSpacing: 16.spMin,
+            childAspectRatio: 0.72.spMin,
+          ),
+          padding: EdgeInsets.only(
+            left: 20.spMin,
+            right: 20.spMin,
+            bottom: 24.spMin,
+          ),
+          itemCount: filteredProducts.length,
+          itemBuilder: (context, index) {
+            final product = filteredProducts[index];
+            final String productId = product['id'] ?? '';
+            final String productName = product['name']!;
+            final String productPrice = product['price']!;
+            final String productOldPrice = product['oldPrice'] ?? '';
+            final String productImage = product['imageUrl']!;
+            final String heroTag =
+                'home_product_${index}_${productName}_$productImage';
+            final isFavorite = productId.isNotEmpty
+                ? favoritesController.favoriteItems.any(
+                    (item) => item.productId == productId,
+                  )
+                : false;
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ProductDetailsScreen(
+                      product: product,
+                      heroTag: heroTag,
+                    ),
+                  ),
+                );
+              },
+              child: Stack(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: themeColors.cardColor,
+                      borderRadius: BorderRadius.circular(8.spMin),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          height: 130.spMin,
+                          width: double.infinity,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(8.spMin),
+                                topRight: Radius.circular(8.spMin),
+                              ),
+                              color: themeColors.cardColor,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(8.spMin),
+                                topRight: Radius.circular(8.spMin),
+                              ),
+                              child: Hero(
+                                tag: heroTag,
+                                child: Image.network(
+                                  productImage,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      color: themeColors.cardColor,
+                                      child: Icon(
+                                        Icons.image_not_supported,
+                                        color: Colors.grey[400],
+                                        size: 40.spMin,
                                       ),
-                                      itemCount: filteredProducts.length,
-                                      itemBuilder: (context, index) {
-                                        final product = filteredProducts[index];
-                                        final String productId =
-                                            product['id'] ?? '';
-                                        final String productName =
-                                            product['name']!;
-                                        final String productPrice =
-                                            product['price']!;
-                                        final String productOldPrice =
-                                            product['oldPrice'] ?? '';
-                                        final String productImage =
-                                            product['imageUrl']!;
-                                        final String heroTag =
-                                            'home_product_${index}_${productName}_$productImage';
-                                        final isFavorite = productId.isNotEmpty
-                                            ? favoritesController.favoriteItems
-                                                  .any(
-                                                    (item) =>
-                                                        item.productId ==
-                                                        productId,
-                                                  )
-                                            : false;
-                                        return GestureDetector(
-                                          onTap: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    ProductDetailsScreen(
-                                                      product: product,
-                                                      heroTag: heroTag,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          child: Stack(
-                                            children: [
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  color: themeColors.cardColor,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        8.spMin,
-                                                      ),
-                                                ),
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    SizedBox(
-                                                      height: 150.spMin,
-                                                      width: double.infinity,
-                                                      child: Container(
-                                                        decoration: BoxDecoration(
-                                                          borderRadius:
-                                                              BorderRadius.only(
-                                                                topLeft:
-                                                                    Radius.circular(
-                                                                      8.spMin,
-                                                                    ),
-                                                                topRight:
-                                                                    Radius.circular(
-                                                                      8.spMin,
-                                                                    ),
-                                                              ),
-                                                          color: themeColors
-                                                              .cardColor,
-                                                        ),
-                                                        child: ClipRRect(
-                                                          borderRadius:
-                                                              BorderRadius.only(
-                                                                topLeft:
-                                                                    Radius.circular(
-                                                                      8.spMin,
-                                                                    ),
-                                                                topRight:
-                                                                    Radius.circular(
-                                                                      8.spMin,
-                                                                    ),
-                                                              ),
-                                                          child: Hero(
-                                                            tag: heroTag,
-                                                            child: Image.network(
-                                                              productImage,
-                                                              width: double
-                                                                  .infinity,
-                                                              height: double
-                                                                  .infinity,
-                                                              fit: BoxFit.cover,
-                                                              errorBuilder:
-                                                                  (
-                                                                    context,
-                                                                    error,
-                                                                    stackTrace,
-                                                                  ) {
-                                                                    return Container(
-                                                                      width: double
-                                                                          .infinity,
-                                                                      height: double
-                                                                          .infinity,
-                                                                      color: themeColors
-                                                                          .cardColor,
-                                                                      child: Icon(
-                                                                        Icons
-                                                                            .image_not_supported,
-                                                                        color: Colors
-                                                                            .grey[400],
-                                                                        size: 40
-                                                                            .spMin,
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                              loadingBuilder:
-                                                                  (
-                                                                    context,
-                                                                    child,
-                                                                    loadingProgress,
-                                                                  ) {
-                                                                    if (loadingProgress ==
-                                                                        null) {
-                                                                      return child;
-                                                                    }
-                                                                    return Container(
-                                                                      width: double
-                                                                          .infinity,
-                                                                      height: double
-                                                                          .infinity,
-                                                                      color: themeColors
-                                                                          .cardColor,
-                                                                      child: Center(
-                                                                        child: CircularProgressIndicator(
-                                                                          value:
-                                                                              loadingProgress.expectedTotalBytes !=
-                                                                                  null
-                                                                              ? loadingProgress.cumulativeBytesLoaded /
-                                                                                    loadingProgress.expectedTotalBytes!
-                                                                              : null,
-                                                                          strokeWidth:
-                                                                              2,
-                                                                          valueColor:
-                                                                              AlwaysStoppedAnimation<
-                                                                                Color
-                                                                              >(
-                                                                                primary200,
-                                                                              ),
-                                                                        ),
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Padding(
-                                                      padding:
-                                                          EdgeInsets.symmetric(
-                                                            horizontal: 8.spMin,
-                                                            vertical: 8.spMin,
-                                                          ),
-                                                      child: Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: [
-                                                          Text(
-                                                            productName,
-                                                            maxLines: 2,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            textAlign:
-                                                                TextAlign.start,
-                                                            style: GoogleFonts.inter(
-                                                              fontSize:
-                                                                  14.spMin,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                              color: themeColors
-                                                                  .primaryTextColor,
-                                                              letterSpacing: 0,
-                                                            ),
-                                                          ),
-                                                          SizedBox(
-                                                            height: 4.spMin,
-                                                          ),
-                                                          Row(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .baseline,
-                                                            textBaseline:
-                                                                TextBaseline
-                                                                    .alphabetic,
-                                                            children: [
-                                                              if (productOldPrice
-                                                                  .isNotEmpty)
-                                                                Padding(
-                                                                  padding:
-                                                                      EdgeInsets.only(
-                                                                        right: 6
-                                                                            .spMin,
-                                                                      ),
-                                                                  child: Text(
-                                                                    formatPriceString(
-                                                                      productOldPrice,
-                                                                    ),
-                                                                    style: TextStyle(
-                                                                      fontSize:
-                                                                          11.spMin,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w400,
-                                                                      color: themeColors
-                                                                          .secondaryTextColor,
-                                                                      letterSpacing:
-                                                                          -0.41,
-                                                                      decoration:
-                                                                          TextDecoration
-                                                                              .lineThrough,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              Text(
-                                                                '₦${formatPriceString(productPrice)}',
-                                                                style: TextStyle(
-                                                                  fontSize:
-                                                                      14.spMin,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w900,
-                                                                  color: themeColors
-                                                                      .primaryTextColor,
-                                                                  letterSpacing:
-                                                                      -0.41,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          SizedBox(
-                                                            height: 6.spMin,
-                                                          ),
-                                                          _buildCartControl(
-                                                            context: context,
-                                                            productId:
-                                                                productId,
-                                                            productName:
-                                                                productName,
-                                                            productPrice:
-                                                                productPrice,
-                                                            productImage:
-                                                                productImage,
-                                                            cartController:
-                                                                cartController,
-                                                            themeColors:
-                                                                themeColors,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Positioned(
-                                                top: 9.spMin,
-                                                right: 12.spMin,
-                                                child: GestureDetector(
-                                                  onTap: () async {
-                                                    if (productId.isEmpty) {
-                                                      toastError(
-                                                        msg:
-                                                            'Product ID is missing.',
-                                                      );
-                                                      return;
-                                                    }
-                                                    final productPriceDouble =
-                                                        double.tryParse(
-                                                          productPrice
-                                                              .replaceAll(
-                                                                RegExp(
-                                                                  r'[^\d.]',
-                                                                ),
-                                                                '',
-                                                              )
-                                                              .trim(),
-                                                        ) ??
-                                                        0.0;
-                                                    await favoritesController
-                                                        .toggleFavorite(
-                                                          productId: productId,
-                                                          name: productName,
-                                                          imageUrl:
-                                                              productImage,
-                                                          price:
-                                                              productPriceDouble,
-                                                        );
-                                                    final newIsFavorite =
-                                                        await favoritesController
-                                                            .isProductFavorite(
-                                                              productId,
-                                                            );
-                                                    if (newIsFavorite) {
-                                                      toastInfo(
-                                                        msg:
-                                                            'Added to favorites!',
-                                                      );
-                                                    } else {
-                                                      toastInfo(
-                                                        msg:
-                                                            'Removed from favorites',
-                                                      );
-                                                    }
-                                                  },
-                                                  child: Icon(
-                                                    isFavorite
-                                                        ? Icons.favorite
-                                                        : Icons.favorite_border,
-                                                    color: isFavorite
-                                                        ? primary200
-                                                        : Colors.grey[600],
-                                                    size: 24.spMin,
+                                    );
+                                  },
+                                  loadingBuilder:
+                                      (context, child, loadingProgress) {
+                                        if (loadingProgress == null) {
+                                          return child;
+                                        }
+                                        return Container(
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          color: themeColors.cardColor,
+                                          child: Center(
+                                            child: CircularProgressIndicator(
+                                              value:
+                                                  loadingProgress
+                                                          .expectedTotalBytes !=
+                                                      null
+                                                  ? loadingProgress
+                                                            .cumulativeBytesLoaded /
+                                                        loadingProgress
+                                                            .expectedTotalBytes!
+                                                  : null,
+                                              strokeWidth: 2.spMin,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    primary200,
                                                   ),
-                                                ),
-                                              ),
-                                            ],
+                                            ),
                                           ),
                                         );
                                       },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 6.spMin,
+                            vertical: 6.spMin,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                productName,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.start,
+                                style: GoogleFonts.inter(
+                                  fontSize: 13.spMin,
+                                  fontWeight: FontWeight.w500,
+                                  color: themeColors.primaryTextColor,
+                                  letterSpacing: 0,
+                                ),
+                              ),
+                              SizedBox(height: 2.spMin),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  if (productOldPrice.isNotEmpty)
+                                    Padding(
+                                      padding: EdgeInsets.only(right: 6.spMin),
+                                      child: Text(
+                                        formatPriceString(productOldPrice),
+                                        style: TextStyle(
+                                          fontSize: 11.spMin,
+                                          fontWeight: FontWeight.w400,
+                                          color: themeColors.secondaryTextColor,
+                                          letterSpacing: -0.41,
+                                          decoration:
+                                              TextDecoration.lineThrough,
+                                        ),
+                                      ),
                                     ),
+                                  Text(
+                                    '₦${formatPriceString(productPrice)}',
+                                    style: TextStyle(
+                                      fontSize: 14.spMin,
+                                      fontWeight: FontWeight.w900,
+                                      color: themeColors.primaryTextColor,
+                                      letterSpacing: -0.41,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 4.spMin),
+                              _buildCartControl(
+                                context: context,
+                                productId: productId,
+                                productName: productName,
+                                productPrice: productPrice,
+                                productImage: productImage,
+                                cartController: cartController,
+                                themeColors: themeColors,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    top: 9.spMin,
+                    right: 12.spMin,
+                    child: GestureDetector(
+                      onTap: () async {
+                        if (productId.isEmpty) {
+                          toastError(msg: 'Product ID is missing.');
+                          return;
+                        }
+                        final productPriceDouble =
+                            double.tryParse(
+                              productPrice
+                                  .replaceAll(RegExp(r'[^\d.]'), '')
+                                  .trim(),
+                            ) ??
+                            0.0;
+                        await favoritesController.toggleFavorite(
+                          productId: productId,
+                          name: productName,
+                          imageUrl: productImage,
+                          price: productPriceDouble,
+                        );
+                        final newIsFavorite = await favoritesController
+                            .isProductFavorite(productId);
+                        if (newIsFavorite) {
+                          toastInfo(msg: 'Added to favorites!');
+                        } else {
+                          toastInfo(msg: 'Removed from favorites');
+                        }
+                      },
+                      child: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? primary200 : Colors.grey[600],
+                        size: 24.spMin,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
         if (homeController.isLoadingMore)
           Padding(
             padding: EdgeInsets.all(16.spMin),
@@ -775,7 +659,7 @@ class _HomePageState extends State<HomePage> {
                 width: 24.spMin,
                 height: 24.spMin,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2,
+                  strokeWidth: 2.spMin,
                   valueColor: AlwaysStoppedAnimation<Color>(primary200),
                 ),
               ),

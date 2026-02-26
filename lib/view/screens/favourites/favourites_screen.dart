@@ -181,7 +181,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                                 ? loadingProgress.cumulativeBytesLoaded /
                                       loadingProgress.expectedTotalBytes!
                                 : null,
-                            strokeWidth: 2,
+                            strokeWidth: 2.spMin,
                             valueColor: AlwaysStoppedAnimation<Color>(
                               primary200,
                             ),
