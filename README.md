@@ -103,15 +103,19 @@ No env files or API keys are required for the current get_deals endpoint. If you
 ## How to build an APK (Android)
 
 1. From the project root, build a release APK:
+
    ```bash
    flutter build apk
    ```
+
    The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 
 2. To build a split APK per ABI (smaller per-device installs):
+
    ```bash
    flutter build apk --split-per-abi
    ```
+
    Outputs go to the same folder (e.g. `app-armeabi-v7a-release.apk`, `app-arm64-v8a-release.apk`, `app-x86_64-release.apk`).
 
 3. To build an App Bundle for Play Store (recommended):
@@ -126,9 +130,9 @@ No env files or API keys are required for the current get_deals endpoint. If you
 
 ### State management choice
 
-I chose Provider because it fits the size of the app and the team: one place to read and update state, no code generation, and it’s easy to explain. Controllers are plain `ChangeNotifier` classes, so they can be tested without the widget tree. I didn’t need the extra structure of Bloc for this project.
+I chose Provider because it fits the size of the app and the team: one place to read and update state, no code generation, and it’s easy to explain. Controllers are plain `ChangeNotifier` classes, so they can be tested without the widget tree. I didn’t need the extra structure of Bloc for this project(a bit too complex).
 
-If the app grew to 50+ screens, I’d keep Provider but narrow what each provider owns: one controller per feature or flow (e.g. one for checkout, one for search), and avoid a single “app state” object. I’d consider `MultiProvider` with a clear list of providers per route or feature module so that only the relevant part of the tree rebuilds. If we hit limits (e.g. too many rebuilds or hard-to-follow dependency chains), I’d consider moving the most complex flows to something like Riverpod or Bloc for clearer scoping and testability, while keeping Provider for simple global state (theme, connectivity).
+If the app grew to 50+ screens, I’d keep Provider but narrow what each provider owns: one controller per feature or flow (for example one for checkout, one for search), and avoid a single “app state” object. I’d consider `MultiProvider` with a clear list of providers per route or feature module so that only the relevant part of the tree rebuilds. If we hit limits (for example too many rebuilds or hard-to-follow dependency chains), I’d consider moving the most complex flows to something like Riverpod or Bloc for clearer scoping and testability, while keeping Provider for simple global state (like the features for theme, connectivity).
 
 ---
 
@@ -136,16 +140,16 @@ If the app grew to 50+ screens, I’d keep Provider but narrow what each provide
 
 I structured the code so that UI only talks to controllers, and controllers talk to services or repositories. The deals API is behind a repository interface and a datasource, so the rest of the app doesn’t depend on HTTP or the API shape. Cart and favourites are handled by services that abstract SharedPreferences and expose streams so the controllers can stay in sync. That keeps screens dumb and keeps persistence and API details out of the view layer.
 
-Folder structure follows that split: `domain` for contracts and entities, `data` for implementations and HTTP, `services` for app-wide services, `controller` for state, `view` for screens and widgets, `model` for app models like cart/favourite items, and `utils` for formatting and logging. Responsibility separation is: view = layout and user input; controller = when to load, what to show, retry; service = how to load or save; data/domain = where data comes from and what it looks like.
+Folder structure follows that way as well : `domain` for contracts and entities, `data` for implementations and HTTP, `services` for app-wide services, `controller` for state, `view` for screens and widgets, `model` for app models like cart/favourite items, and `utils` for formatting and logging. Responsibility separation is: view = layout and user input; controller = when to load, what to show, retry; service = how to load or save; data/domain = where data comes from and what it looks like.
 
 ---
 
 ### Performance considerations
 
-**List with 10,000+ items:** I wouldn’t render all 10,000 at once. I’d keep the current pagination (load a page, append on scroll) and add list virtualization so only visible items are built (e.g. `ListView.builder` or a lazy list that disposes off-screen items). I’d also cap in-memory list size (e.g. keep the last N pages and drop the oldest) or move to a cursor-based or key-based pagination so we don’t hold the full list in memory.
+**List with 10,000+ items:** I wouldn’t render all 10,000 at once. I’d keep the current pagination (load a page then append on scroll) and add list virtualization so only visible items are built (for example `ListView.builder` or a lazy list that disposes off screen items). I’d also cap in memory list size (e.g. keep the last N pages and drop the oldest) or move to a cursor based or key based pagination so we don’t hold the full list in memory.
 
-**Image optimization:** I’d use a cached network image package (e.g. `cached_network_image` or the existing `flutter_cache_manager`) so images are stored on disk and not re-downloaded. I’d request appropriately sized images from the backend if the API supports it (e.g. width/height or size hint). For very long lists I’d load images only when the item is near or in the viewport (e.g. by coupling image load to the same scroll position that triggers pagination), and use placeholders or low-res previews where available.
+**Image optimization:** I’d use a cached network image package (`cached_network_image` or the existing `flutter_cache_manager`) so images are stored on disk and not re downloaded every time it loads. I’d request appropriately sized images from the backend if the API supports it (e.g. width/height or size hint). For very long lists I’d load images only when the item is near or in the viewport (e.g. by coupling image load to the same scroll position that triggers pagination), and use placeholders or low res previews where available.
 
-**Offline mode:** The app already has a form of offline: connectivity is checked before fetching deals, and we show a no-network state and retry instead of failing silently. Cart and favourites are stored in SharedPreferences, so they work offline. To go further I’d add a local cache for deals (e.g. SQLite or a simple JSON cache) and a “last fetched” policy: when offline, show cached deals and mark the screen as “offline – showing cached data”; when back online, refresh in the background and then update the UI. I’d keep the same structure: a service (or repository implementation) that decides “read from cache or network” and the controller only asks for data and handles loading/error/retry states. Optionally I’d add an offline queue for mutations (e.g. “add to cart” or “sync favourites”) so they can be replayed when online, similar to an offline queue service I’ve used elsewhere.
+**Offline mode:** I already implemented a form of offline mode in the app, currently connectivity is checked before fetching deals, and I show a no network state and retry instead of failing silently. Cart and favourites are stored in SharedPreferences, so they work offline. To go further I’d add a local cache for deals (e.g. SQLite or a simple JSON cache) and a “last fetched” policy: when offline, show cached deals and mark the screen as “offline showing cached data”; when back online, refresh in the background and then update the UI. I’d keep the same structure: a service (or repository implementation) that decides “read from cache or network” and the controller only asks for data and handles loading/error/retry states. Also I’d add an offline queue for mutations (e.g. “add to cart” or “sync favourites”) so they can be replayed when the user is back online, similar to an offline queue service I’ve used elsewhere.
 
 **Architecture changes for offline:** I’d introduce a data source or repository layer that can read/write from both network and local cache (e.g. “try network, on failure or no connectivity read from cache”). The domain and controllers wouldn’t need to know whether data came from cache or network; they’d just request data and handle “stale” or “offline” in the UI if we want to show that. Controllers would stay the same; the change would be in the data/service layer (e.g. `DealsRepositoryImpl` or a new `CachedDealsDataSource` that the repository uses).
