@@ -1,18 +1,15 @@
 import 'package:clan_test/model/favorite_item.dart';
-import 'package:clan_test/services/auth_service.dart';
 import 'package:clan_test/services/favorites_service.dart';
 import 'package:clan_test/utils/logger.dart';
+import 'package:clan_test/utils/local_uid.dart';
 import 'package:flutter/foundation.dart';
 
 class FavoritesController extends ChangeNotifier {
   FavoritesController({
     required FavoritesService favoritesService,
-    required AuthService authService,
-  })  : _favoritesService = favoritesService,
-        _authService = authService;
+  }) : _favoritesService = favoritesService;
 
   final FavoritesService _favoritesService;
-  final AuthService _authService;
 
   List<FavoriteItem> _favoriteItems = [];
   bool _isLoading = false;
@@ -29,7 +26,7 @@ class FavoritesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final uid = await _authService.getEffectiveUid();
+      final uid = await getLocalUid();
       _favoriteItems = await _favoritesService.getFavorites(uid);
     } catch (e) {
       AppLogger.error('Error loading favorites', e);
@@ -42,7 +39,7 @@ class FavoritesController extends ChangeNotifier {
 
   /// Listen to favorites changes. Works for guest via effective UID.
   Future<void> startListening() async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     _favoritesService.getFavoritesStream(uid).listen(
       (items) {
         _favoriteItems = items;
@@ -61,7 +58,7 @@ class FavoritesController extends ChangeNotifier {
     required String imageUrl,
     required double price,
   }) async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     final item = FavoriteItem(
       id: '',
       productId: productId,
@@ -83,7 +80,7 @@ class FavoritesController extends ChangeNotifier {
 
   /// Remove product from favorites
   Future<bool> removeFavorite(String favoriteItemId) async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       final success = await _favoritesService.removeFromFavorites(
         uid,
@@ -103,7 +100,7 @@ class FavoritesController extends ChangeNotifier {
 
   /// Remove product from favorites by productId
   Future<bool> removeByProductId(String productId) async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       final success = await _favoritesService.removeByProductId(
         uid,
@@ -148,7 +145,7 @@ class FavoritesController extends ChangeNotifier {
       if (_favoriteItems.any((item) => item.productId == productId)) {
         return true;
       }
-      final uid = await _authService.getEffectiveUid();
+      final uid = await getLocalUid();
       return await _favoritesService.isFavorite(uid, productId);
     } catch (e) {
       AppLogger.error('Error checking if favorite', e);
@@ -158,7 +155,7 @@ class FavoritesController extends ChangeNotifier {
 
   /// Clear all favorites
   Future<bool> clearFavorites() async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       final success = await _favoritesService.clearFavorites(uid);
       if (success) {

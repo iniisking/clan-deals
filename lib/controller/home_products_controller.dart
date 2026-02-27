@@ -1,18 +1,14 @@
-import 'package:clan_test/services/connectivity_service.dart';
-import 'package:clan_test/services/firestore_service.dart';
+import 'package:clan_test/services/deals_service.dart';
 import 'package:flutter/foundation.dart';
 
 /// Holds home screen products and pagination. Persists across tab switches so
 /// home does not reload when navigating to cart and back.
 class HomeProductsController extends ChangeNotifier {
   HomeProductsController({
-    FirestoreService? firestoreService,
-    ConnectivityService? connectivityService,
-  })  : _firestoreService = firestoreService ?? FirestoreService(),
-        _connectivityService = connectivityService ?? ConnectivityService();
+    DealsService? dealsService,
+  }) : _dealsService = dealsService ?? DealsService();
 
-  final FirestoreService _firestoreService;
-  final ConnectivityService _connectivityService;
+  final DealsService _dealsService;
 
   final List<Map<String, String>> _products = [];
   int _page = 0;
@@ -36,6 +32,8 @@ class HomeProductsController extends ChangeNotifier {
   }
 
   /// Load first page only if list is empty (so back-from-cart does not refetch).
+  /// Does not gate on connectivity check so release builds load reliably;
+  /// shows "no internet" only when the request actually fails with a network error.
   Future<void> loadInitial() async {
     if (_products.isNotEmpty) return;
     if (_isLoading) return;
@@ -44,26 +42,25 @@ class HomeProductsController extends ChangeNotifier {
     _clearError();
     notifyListeners();
 
-    final connected = await _connectivityService.isConnected();
-    if (!connected) {
-      _loadError = 'No internet connection. Please check your network and try again.';
-      _isNetworkError = true;
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
-
     try {
-      final result = await _firestoreService.fetchDealsPage(page: 1);
+      final result = await _dealsService.fetchDealsPage(page: 1);
       _products.clear();
       _products.addAll(result.list);
       _page = 1;
       _hasMore = result.hasMore;
     } catch (e) {
-      _loadError = e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')
+      final msg = e.toString();
+      final isNetwork = msg.contains('SocketException') ||
+          msg.contains('Failed host lookup') ||
+          msg.contains('Connection') ||
+          msg.contains('timed out') ||
+          msg.contains('Timeout') ||
+          msg.contains('Handshake') ||
+          msg.contains('Certificate');
+      _loadError = isNetwork
           ? 'No internet connection. Please check your network and try again.'
           : 'Something went wrong. Please try again.';
-      _isNetworkError = _loadError!.contains('internet');
+      _isNetworkError = isNetwork;
       _products.clear();
       _page = 0;
       _hasMore = true;
@@ -77,15 +74,12 @@ class HomeProductsController extends ChangeNotifier {
   Future<void> loadMore() async {
     if (_isLoadingMore || !_hasMore) return;
 
-    final connected = await _connectivityService.isConnected();
-    if (!connected) return;
-
     _isLoadingMore = true;
     notifyListeners();
 
     try {
       final nextPage = _page + 1;
-      final result = await _firestoreService.fetchDealsPage(page: nextPage);
+      final result = await _dealsService.fetchDealsPage(page: nextPage);
       _products.addAll(result.list);
       _page = nextPage;
       _hasMore = result.hasMore;
@@ -107,25 +101,24 @@ class HomeProductsController extends ChangeNotifier {
     _isLoadingMore = false;
     notifyListeners();
 
-    final connected = await _connectivityService.isConnected();
-    if (!connected) {
-      _loadError = 'No internet connection. Please check your network and try again.';
-      _isNetworkError = true;
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
-
     try {
-      final result = await _firestoreService.fetchDealsPage(page: 1);
+      final result = await _dealsService.fetchDealsPage(page: 1);
       _products.addAll(result.list);
       _page = 1;
       _hasMore = result.hasMore;
     } catch (e) {
-      _loadError = e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')
+      final msg = e.toString();
+      final isNetwork = msg.contains('SocketException') ||
+          msg.contains('Failed host lookup') ||
+          msg.contains('Connection') ||
+          msg.contains('timed out') ||
+          msg.contains('Timeout') ||
+          msg.contains('Handshake') ||
+          msg.contains('Certificate');
+      _loadError = isNetwork
           ? 'No internet connection. Please check your network and try again.'
           : 'Something went wrong. Please try again.';
-      _isNetworkError = _loadError!.contains('internet');
+      _isNetworkError = isNetwork;
     } finally {
       _isLoading = false;
       notifyListeners();

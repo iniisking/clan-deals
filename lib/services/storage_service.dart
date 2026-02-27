@@ -14,7 +14,7 @@ class StorageService {
     ),
   );
 
-  // ========== Secure Storage Methods (for sensitive data) ==========
+  //Secure Storage Methods (for sensitive data)
 
   /// Save a string value securely
   Future<void> saveSecure(String key, String value) async {
@@ -53,7 +53,7 @@ class StorageService {
     }
   }
 
-  // ========== SharedPreferences Methods (for non-sensitive data) ==========
+  // SharedPreferences Methods (for non-sensitive data)
 
   /// Save a string value
   Future<bool> saveString(String key, String value) async {

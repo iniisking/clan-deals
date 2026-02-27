@@ -4,7 +4,6 @@ import 'package:clan_test/controller/connectivity_controller.dart';
 import 'package:clan_test/controller/favorites_controller.dart';
 import 'package:clan_test/controller/home_products_controller.dart';
 import 'package:clan_test/controller/theme_controller.dart';
-import 'package:clan_test/services/auth_service.dart';
 import 'package:clan_test/services/cart_service.dart';
 import 'package:clan_test/services/connectivity_service.dart';
 import 'package:clan_test/services/favorites_service.dart';
@@ -56,7 +55,6 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true, // Enable split screen support
       builder: (context, child) {
-        final authService = AuthService();
         final cartService = CartService();
         final favoritesService = FavoritesService();
 
@@ -72,10 +70,7 @@ class MyApp extends StatelessWidget {
             ),
             ChangeNotifierProvider(
               create: (_) {
-                final controller = CartController(
-                  cartService: cartService,
-                  authService: authService,
-                );
+                final controller = CartController(cartService: cartService);
                 controller.loadCart();
                 controller.startListening();
                 return controller;
@@ -85,7 +80,6 @@ class MyApp extends StatelessWidget {
               create: (_) {
                 final controller = FavoritesController(
                   favoritesService: favoritesService,
-                  authService: authService,
                 );
                 controller.loadFavorites();
                 controller.startListening();
@@ -93,9 +87,7 @@ class MyApp extends StatelessWidget {
               },
             ),
             ChangeNotifierProvider(
-              create: (_) => HomeProductsController(
-                connectivityService: connectivityService,
-              ),
+              create: (_) => HomeProductsController(),
             ),
             ChangeNotifierProvider(create: (_) => CartTabNavigator()),
           ],

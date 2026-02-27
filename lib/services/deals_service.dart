@@ -11,8 +11,8 @@ Map<String, String> _dealToMap(Deal d) => {
       'imageUrl': d.imageUrl ?? '',
     };
 
-class FirestoreService {
-  FirestoreService({DealsRepository? repository})
+class DealsService {
+  DealsService({DealsRepository? repository})
       : _repository = repository ?? DealsRepositoryImpl();
 
   final DealsRepository _repository;
@@ -74,9 +74,11 @@ class FirestoreService {
         list: result.deals.map(_dealToMap).toList(),
         hasMore: result.hasMore,
       );
-    } catch (e) {
-      AppLogger.error('Error fetching deals page', e);
-      return DealsPageResult(list: [], hasMore: false);
+    } catch (e, st) {
+      try {
+        AppLogger.error('Error fetching deals page', e, st);
+      } catch (_) {}
+      rethrow;
     }
   }
 }

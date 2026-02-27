@@ -1,19 +1,16 @@
 // ignore_for_file: prefer_final_fields
 import 'package:clan_test/model/cart_item.dart';
-import 'package:clan_test/services/auth_service.dart';
 import 'package:clan_test/services/cart_service.dart';
 import 'package:clan_test/utils/logger.dart';
+import 'package:clan_test/utils/local_uid.dart';
 import 'package:flutter/foundation.dart';
 
 class CartController extends ChangeNotifier {
   CartController({
     required CartService cartService,
-    required AuthService authService,
-  })  : _cartService = cartService,
-        _authService = authService;
+  }) : _cartService = cartService;
 
   final CartService _cartService;
-  final AuthService _authService;
 
   List<CartItem> _cartItems = [];
   bool _isLoading = false;
@@ -37,7 +34,7 @@ class CartController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final uid = await _authService.getEffectiveUid();
+      final uid = await getLocalUid();
       _cartItems = await _cartService.getCart(uid);
     } catch (e) {
       AppLogger.error('Error loading cart', e);
@@ -50,7 +47,7 @@ class CartController extends ChangeNotifier {
 
   /// Listen to cart changes (poll from cache). Works for guest via effective UID.
   Future<void> startListening() async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     _cartService.getCartStream(uid).listen(
       (items) {
         _cartItems = items;
@@ -72,7 +69,7 @@ class CartController extends ChangeNotifier {
     required String color,
     required int quantity,
   }) async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     final item = CartItem(
       id: '',
       productId: productId,
@@ -97,7 +94,7 @@ class CartController extends ChangeNotifier {
 
   /// Remove item from cart
   Future<bool> removeItem(String cartItemId) async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       final success = await _cartService.removeFromCart(uid, cartItemId);
       if (success) {
@@ -114,7 +111,7 @@ class CartController extends ChangeNotifier {
 
   /// Update item quantity
   Future<bool> updateQuantity(String cartItemId, int newQuantity) async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       final success = await _cartService.updateQuantity(
         uid,
@@ -146,7 +143,7 @@ class CartController extends ChangeNotifier {
 
   /// Clear entire cart
   Future<bool> clearCart() async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       final success = await _cartService.clearCart(uid);
       if (success) {
@@ -162,7 +159,7 @@ class CartController extends ChangeNotifier {
 
   /// Get cart item count (for badge)
   Future<int> getCartItemCount() async {
-    final uid = await _authService.getEffectiveUid();
+    final uid = await getLocalUid();
     try {
       return await _cartService.getCartItemCount(uid);
     } catch (e) {

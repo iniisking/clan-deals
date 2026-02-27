@@ -10,7 +10,7 @@ Flutter app for browsing deals, managing a cart, and saving favourites. Data is 
 - **Product details**: Full-screen product view, quantity selector, add to bag, favourite toggle. No-network state with retry.
 - **Cart (Orders tab)**: List of cart items, quantity controls, remove item, clear cart, order summary. Empty state with CTA to home. Offline banner when disconnected.
 - **Favourites**: Grid of saved items, remove from favourites, tap to open product details. Empty state and offline banner.
-- **Profile**: Theme toggle (light/dark), placeholder for future settings.
+- **Profile**: Theme toggle (light/dark), default user display. No auth; profile is local-only.
 - **Connectivity**: Connectivity service initialised at startup. Toasts on "You are offline" and "Back online". No-network and error states with retry on home and product details.
 
 Screenshots:
@@ -33,11 +33,11 @@ The code is split into:
 
 - **Domain**: Entities and repository contracts (e.g. `Deal`, `DealsRepository`). No Flutter or external packages.
 - **Data**: Implementations (e.g. `DealsRepositoryImpl`), remote datasource (HTTP get_deals), models (e.g. `DealModel`).
-- **Services**: App-level services used by controllers: `ConnectivityService`, `FirestoreService` (wraps deals repo), `CartService`, `FavoritesService`, `AuthService`, `StorageService`. Persistence for cart and favourites is via SharedPreferences (keyed by effective user id for future auth).
+- **Services**: App-level services used by controllers: `ConnectivityService`, `DealsService` (wraps deals repo), `CartService`, `FavoritesService`, `StorageService`. Persistence for cart and favourites is via SharedPreferences (keyed by a local guest UID from `utils/local_uid.dart`). No auth service.
 - **Controller**: UI state and business flow. `HomeProductsController` (products, pagination, load error, retry), `CartController`, `FavoritesController`, `ConnectivityController`, `ThemeController`, `CartTabNavigator`. All use `ChangeNotifier` and are provided with Provider.
 - **View**: Screens under `view/screens/`, shared widgets under `view/widgets/`, constants (colors, theme, text) under `view/constants/`. Reusable state widgets (empty, no-network, error with retry, offline banner) live in `view/widgets/state_widgets.dart`.
 - **Model**: App-specific models (e.g. `CartItem`, `FavoriteItem`) used by services and controllers.
-- **Utils**: Formatting (e.g. `price_format`), logging (`logger`).
+- **Utils**: Formatting (e.g. `price_format`), logging (`logger`), local UID for cart/favourites (`local_uid`).
 
 Flow: Screen uses `Provider`/`Consumer` to read controllers; controllers call services or repositories; services use data layer or local storage. No business logic in widgets beyond wiring and one-off callbacks.
 
@@ -51,7 +51,7 @@ Flow: Screen uses `Provider`/`Consumer` to read controllers; controllers call se
 - `ConnectivityController`: online/offline from `ConnectivityService`, exposes `isConnected` and triggers toasts on change.
 - `CartController`: cart items, totals, add/remove/update quantity; uses `CartService` and listens to its stream for sync.
 - `FavoritesController`: favourite items, toggle/remove; uses `FavoritesService` and its stream.
-- `HomeProductsController`: product list, pagination, load/error/retry; uses `FirestoreService` (deals repo) and `ConnectivityService` for pre-fetch checks.
+- `HomeProductsController`: product list, pagination, load/error/retry; uses `DealsService` (deals repo). Errors are surfaced and shown with retry (no connectivity pre-check).
 - `CartTabNavigator`: one-off “navigate to cart” request from product details or floating button.
 
 State is updated in controllers via `notifyListeners()`; connectivity toasts are scheduled with `addPostFrameCallback` so they run after build.

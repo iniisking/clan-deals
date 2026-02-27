@@ -1,7 +1,5 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
-import 'package:clan_test/view/constants/bottom_nav_screen.dart';
-import 'package:clan_test/services/auth_service.dart';
 import 'package:clan_test/view/constants/colors.dart';
 import 'package:clan_test/view/constants/text.dart';
 import 'package:clan_test/controller/theme_controller.dart';
@@ -17,30 +15,10 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final AuthService _authService = AuthService();
-
-  String? userName;
+  String? userName = 'User';
   String? userEmail;
   String? userPhone;
   String? profileImageUrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadUserData();
-  }
-
-  Future<void> _loadUserData() async {
-    final user = _authService.currentUser;
-    if (user != null) {
-      setState(() {
-        userName = user.displayName ?? 'User';
-        userEmail = user.email ?? '';
-        userPhone = user.phoneNumber;
-        profileImageUrl = user.photoURL;
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,16 +138,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24.spMin),
                 child: GestureDetector(
-                  onTap: () async {
-                    await _authService.signOut();
-                    if (mounted) {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (context) => const BottomNavScreen(),
-                        ),
-                        (route) => false,
-                      );
-                    }
+                  onTap: () {
+                    // No auth – sign out removed
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 16.spMin),

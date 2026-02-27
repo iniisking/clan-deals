@@ -31,19 +31,29 @@ class DealsRemoteDatasource {
       'is_trend': isTrend,
     };
 
-    final response = await _client.post(
-      Uri.parse(baseUrl),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: jsonEncode(body),
-    );
+    final response = await _client
+        .post(
+          Uri.parse(baseUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'User-Agent': 'ClanDeals/1.0 (Android)',
+          },
+          body: jsonEncode(body),
+        )
+        .timeout(
+          const Duration(seconds: 30),
+          onTimeout: () => throw DealsApiException('Request timed out'),
+        );
 
-    // Log response for debugging
-    AppLogger.info(
-      'get_deals response | statusCode: ${response.statusCode} | body: ${response.body}',
-    );
+    try {
+      final bodyPreview = response.body.length > 500
+          ? '${response.body.substring(0, 500)}...'
+          : response.body;
+      AppLogger.info(
+        'get_deals response | statusCode: ${response.statusCode} | body: $bodyPreview',
+      );
+    } catch (_) {}
 
     if (response.statusCode != 200) {
       AppLogger.error(
